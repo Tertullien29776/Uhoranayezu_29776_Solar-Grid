@@ -1,0 +1,46 @@
+DATASET CARD
+
+Dataset Name:
+Off-Grid Solar Micro-Grid Raw Dataset
+
+File Name:
+raw_microgrid_data_500.csv
+
+Description:
+This dataset contains hourly operational readings from off-grid solar micro-grids across four zones in Rwanda. It captures energy consumption, customer billing behavior (top-ups and balances), and physical battery health metrics. 
+
+Dataset Size:
+Approximately 500 rows (records), representing hourly readings for 65 distinct customers over a period of 16 days.
+
+Columns (Features):
+- record_id: Unique identifier for the transaction/reading.
+- timestamp: Date and time of the reading (YYYY-MM-DD HH:MM:SS).
+- customer_anon_id: Anonymized customer identifier.
+- microgrid_zone: The geographic zone of the micro-grid.
+- meter_id: Unique identifier for the physical meter.
+- meter_status: Current state of the meter (ACTIVE, DISCONNECTED).
+- energy_kwh: Energy consumed during that hour.
+- tariff_usd_per_kwh: Price of energy in USD.
+- topup_amount_usd: Amount added to the customer's account.
+- balance_after_usd: Remaining account balance.
+- battery_bank_id: Identifier for the battery bank powering the meter.
+- battery_voltage_v: Battery voltage in volts.
+- battery_current_a: Battery current in amps (negative indicates discharge).
+- battery_temp_c: Battery temperature in Celsius.
+- soc_percent: State of Charge (0-100%).
+- dod_percent: Depth of Discharge (0-100%).
+- soh_percent: State of Health (0-100%).
+- charge_cycles: Total number of charge/discharge cycles the battery has undergone.
+
+Known Data Quality Issues (Resolved during Phase 4):
+1. Casing inconsistencies in zone names (e.g., 'rubavu zone a' vs 'Rubavu Zone A').
+2. Casing inconsistencies in meter status (e.g., 'active' vs 'ACTIVE').
+3. Dirty numeric fields (e.g., '2.95 kWh' instead of 2.95, and '$0.25' instead of 0.25).
+4. Missing timestamps in a few rows.
+5. Blank strings in battery metric columns.
+
+Intended Use:
+This dataset is used to build a relational database (Oracle) to monitor battery health, track revenue from top-ups, and identify customers at risk of disconnection due to low balance or low battery State of Health (SOH).
+
+Ethical Considerations:
+All customer identifiers (customer_anon_id) have been anonymized. No personally identifiable information (PII) such as names, phone numbers, or exact GPS coordinates are present in the data.
