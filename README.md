@@ -132,7 +132,179 @@ End-to-end verification tests, analytical queries, and final capstone presentati
 │   ├── schema/
 │   └── plsql/
 └── screenshots/
+Off-Grid Solar Micro-Grid Energy Billing & Battery Health Monitor
 
+Course: INSY 8311 — Database Development with PL/SQL
+
+Institution: Adventist University of Central Africa (AUCA) — Faculty of Information Technology
+
+Academic Year: 2026–2027 (Semester I)
+
+Instructor: Eric Maniraguha
+
+Student Name: Uhoranayezu Tertullien
+
+Student ID: 29776
+
+Group: I
+
+Current Milestone: Phase I — Business Process Modeling
+
+1. Phase I Overview
+
+Phase I defines the operational workflows, system boundaries, participating actors, and business rules for the Off-Grid Solar Micro-Grid Energy Billing & Battery Health Monitor. Before designing relational tables or writing PL/SQL procedures, this phase maps how prepaid electricity billing, smart meter telemetry, and battery health diagnostics interact in real time.
+
+2. Core Business Processes & Actors
+
+Participating Swimlanes / Actors
+
+Prepaid Customer: Initiates credit top-ups and consumes electricity through an assigned smart meter.
+
+Smart Meter & Battery Telemetry Edge: Captures interval energy usage (kWh) and periodic battery bank readings (Voltage, Current, Temperature, SoC, DoD, SoH, Cycles).
+
+Micro-Grid Billing & Health Engine (Oracle PL/SQL): Validates credit balances, deducts consumption charges, evaluates battery degradation thresholds, and triggers operational alerts.
+
+Micro-Grid Operator & Field Technician: Reviews low-credit or disconnected meter statuses, manages tariff configurations, and dispatches maintenance for battery warnings.
+
+3. End-to-End Business Process Workflows
+
+Process A: Prepaid Top-Up & Account Activation
+
+Start Event: Customer submits a prepaid energy payment/top-up request for a registered meter.
+
+Validation: System verifies customer account status and active smart meter assignment.
+
+Credit Update: Top-up amount is recorded as a credit transaction, updating the customer's current_balance.
+
+Reconnection Check: If the meter was previously DISCONNECTED due to zero/negative balance and the updated balance is positive (> 0), the system updates the meter status to ACTIVE and resolves any open low-credit alert.
+
+End Event: Updated balance and receipt confirmation are logged.
+
+Process B: Interval Consumption Billing & Relay Cutoff
+
+Start Event: Smart meter transmits periodic energy consumption (energy_consumed in kWh) with a reading timestamp.
+
+Tariff Calculation: System retrieves the account's active tariff_rate and calculates energy cost (cost = energy_consumed * tariff_rate).
+
+Balance Deduction: System deducts the calculated cost from current_balance and logs both the consumption reading and energy deduction transaction.
+
+Credit Threshold Gateway:
+
+Sufficient Credit (balance > low_credit_threshold): Meter remains ACTIVE; normal operation continues.
+
+Low Credit (0 < balance <= low_credit_threshold): System triggers a LOW_CREDIT alert (MEDIUM severity) to notify the operator/customer.
+
+Depleted Credit (balance <= 0): System transitions the smart meter status to DISCONNECTED and triggers a DISCONNECTED_METER alert (HIGH severity).
+
+End Event: Consumption log and resulting account state are persisted.
+
+Process C: Battery Bank Telemetry & Predictive Maintenance
+
+Start Event: Battery bank sensors transmit periodic electrical and thermal telemetry (voltage, current, temperature, SoC, DoD, SoH, charge_cycles).
+
+Telemetry Logging: System records the timestamped snapshot in battery health logs.
+
+Health & Safety Evaluation Gateway:
+
+Normal Range (SoH >= 80% and Temp <= 45°C): Battery bank status remains NORMAL.
+
+Warning Condition (70% <= SoH < 80% or 45°C < Temp <= 55°C): Battery bank status updates to WARNING, triggering a HIGH_TEMP or LOW_SOH alert (HIGH severity).
+
+Critical Condition (SoH < 70% or Temp > 55°C): Battery bank status updates to MAINTENANCE, triggering a CRITICAL maintenance alert for immediate technician dispatch.
+
+End Event: Technician acknowledges and resolves the alert after inspection.
+
+4. Visual Process Diagram (BPMN / Flow Representation)
+
+flowchart TD
+    subgraph Customer_Edge [Customer & Smart Meter / Battery Edge]
+        A([Customer Top-Up Request]) --> B[Submit Payment & Meter ID]
+        M([Periodic Meter Telemetry]) --> N[Send kWh Usage & Timestamp]
+        T([Periodic Battery Telemetry]) --> U[Send Voltage, Temp, SoC, DoD, SoH]
+    end
+
+    subgraph PLSQL_Engine [Micro-Grid Billing & Health Engine]
+        B --> C{Valid Account & Meter?}
+        C -- No --> C1([Reject Transaction])
+        C -- Yes --> D[Record Top-Up & Add Credit]
+        D --> E{Meter Disconnected & Balance > 0?}
+        E -- Yes --> F[Set Meter ACTIVE & Resolve Alert]
+        E -- No --> G([Confirm Updated Balance])
+        F --> G
+
+        N --> O[Log Consumption & Compute Cost = kWh * Tariff]
+        O --> P[Deduct Cost from Prepaid Balance]
+        P --> Q{Evaluate Remaining Balance}
+        Q -- "Balance > Threshold" --> Q1([Keep Meter ACTIVE])
+        Q -- "0 < Balance <= Threshold" --> Q2[Trigger LOW_CREDIT Alert]
+        Q -- "Balance <= 0" --> Q3[Set Meter DISCONNECTED & Trigger Alert]
+
+        U --> V[Store Battery Health Snapshot]
+        V --> W{Evaluate SoH & Temperature}
+        W -- "SoH >= 80% & Temp <= 45°C" --> W1([Status: NORMAL])
+        W -- "Warning Threshold" --> W2[Set WARNING & Trigger HIGH Alert]
+        W -- "Critical Threshold" --> W3[Set MAINTENANCE & Trigger CRITICAL Alert]
+    end
+
+    subgraph Ops_Tech [Operator & Field Technician]
+        Q2 --> R[Review Low-Credit Queue]
+        Q3 --> R
+        W2 --> X[Inspect Battery Bank & Resolve Alert]
+        W3 --> X
+    end
+
+
+5. Key Business Rules Summary
+
+Rule ID
+
+Business Rule Description
+
+System Enforcement
+
+BR-01
+
+Every smart meter must belong to one registered customer and be linked to one supplying battery bank.
+
+Foreign key & mandatory relationship constraints
+
+BR-02
+
+Energy consumption cost is calculated using the tariff rate active on the customer's prepaid account at reading time.
+
+Automated billing calculation during log ingestion
+
+BR-03
+
+A smart meter with a prepaid balance $\le 0$ must automatically transition to DISCONNECTED status.
+
+Triggered status update & DISCONNECTED_METER alert
+
+BR-04
+
+A disconnected meter automatically returns to ACTIVE status once a top-up brings its balance above $0$.
+
+Top-up transaction validation & alert resolution
+
+BR-05
+
+Battery State of Health ($\text{SoH} < 80\%$) or high temperature ($> 45^\circ\text{C}$) must generate a maintenance alert.
+
+Telemetry threshold evaluation & alert logging
+
+BR-06
+
+All customer identities must remain anonymised (CUST-XXXX) across logs and operational reports.
+
+Anonymised identifier standard (no PII stored)
+
+6. Phase I Deliverables & Repository Structure
+
+README.md — Project overview, actors, business workflows, BPMN diagram, and business rules.
+
+docs/process/business_process.md — Detailed process specifications, swimlane narratives, and exception handling.
+
+docs/process/bpmn_diagram.png — Exported BPMN/UML business process model diagram.
 
 
 7. Data Privacy & Ethical Compliance
