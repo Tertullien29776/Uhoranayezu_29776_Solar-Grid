@@ -633,3 +633,86 @@ Archive logging is a Container Database (CDB) setting rather than an individual 
 [x] CDB vs. PDB archive logging explanation included and LOG_MODE verified.
 
 [x] Verification script (05_verify.sql) executed and screenshots saved under screenshots/.
+# Off-Grid Solar Micro-Grid Energy Billing & Battery Health Monitor
+
+**Student Name:** Uhoranayezu Tertullien  
+**Student ID:** 29776  
+**Group:** I  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**Project Phase:** Phase 4 – Tables, Data Loading, and Validation  
+
+---
+
+## 1. Project Overview
+This database system manages off-grid solar micro-grids, tracking customer energy consumption, billing/top-ups, and battery health (State of Charge, State of Health, temperature, etc.). The database is built in Oracle Database using PL/SQL.
+
+## 2. Entity Relationship Diagram (ERD) Summary
+The database consists of 6 tables designed in Third Normal Form (3NF):
+*   **ZONE:** Stores geographic micro-grid zones.
+*   **CUSTOMER:** Stores customer accounts linked to a zone.
+*   **BATTERY_BANK:** Stores physical battery assets.
+*   **METER:** Links a customer to their meter and assigned battery bank.
+*   **TARIFF:** Stores energy pricing per zone.
+*   **METER_READING:** The central fact table storing hourly energy usage, top-ups, and battery metrics.
+
+*(The full ERD is available in `docs/design/erd.png`)*
+
+## 3. Table Design & Normalization
+All tables are strictly in **Third Normal Form (3NF)**:
+*   **1NF:** All columns contain atomic values. Repeating groups were eliminated by creating the `METER_READING` table.
+*   **2NF:** All tables use a single-column Surrogate Primary Key (e.g., `reading_id`, `meter_id`), making partial dependencies impossible.
+*   **3NF:** Transitive dependencies were removed. For example, instead of storing the zone name and price directly in the `METER_READING` table, they are separated into the `ZONE` and `TARIFF` tables.
+
+## 4. Constraints Applied
+Every constraint is named using the required convention and is `ENABLED VALIDATED`. 
+*   **Primary Keys (PK):** `pk_zone`, `pk_customer`, `pk_meter`, `pk_meter_reading`, etc.
+*   **Foreign Keys (FK):** 
+    *   `fk_customer_zone` (ON DELETE CASCADE)
+    *   `fk_meter_battery` (ON DELETE SET NULL)
+    *   `fk_reading_meter` (NO ACTION)
+*   **Unique (UQ):** `uq_zone_zone_name`, `uq_meter_code`, `uq_reading_meter_time` (prevents duplicate readings per meter per hour).
+*   **Check (CK):** `ck_reading_soc` (BETWEEN 0 AND 100), `ck_tariff_price` (> 0), `ck_reading_status` (IN 'ACTIVE', 'DISCONNECTED').
+
+## 5. Referential Actions
+We implemented the required delete rules to maintain referential integrity:
+*   **ON DELETE CASCADE:** If a `ZONE` is deleted, all associated `CUSTOMER` rows are automatically deleted.
+*   **ON DELETE SET NULL:** If a `BATTERY_BANK` is decommissioned, the `METER` remains, but its `battery_bank_id` becomes `NULL`.
+*   **NO ACTION:** A `METER` cannot be deleted if it has `METER_READING` history. This protects financial and audit records.
+
+## 6. Indexes Created
+We indexed all foreign keys and frequently searched columns to optimize query performance:
+*   `idx_customer_zone_id`, `idx_meter_customer_id`, `idx_reading_meter_id`
+*   `idx_reading_time`, `idx_reading_status`
+*   `idx_zone_name_upper` (Function-based index for case-insensitive searches)
+
+## 7. Views Created
+We created three views to simplify reporting and protect data:
+1.  **`vw_meter_reading_details`**: A reporting view that joins all 6 tables into one readable result.
+2.  **`vw_zone_daily_summary`**: A summary view using `GROUP BY` to calculate total energy, top-ups, and disconnections per zone per day.
+3.  **`vw_active_balances`**: A protected view created `WITH READ ONLY` to ensure no one accidentally updates customer balances through the view.
+
+## 8. Data Loading & Cleaning
+*   **Staging:** Raw CSV data was loaded into `stg_microgrid` (all columns as `VARCHAR2`).
+*   **Cleaning:** 
+    *   Merged case variants (e.g., 'rubavu zone a' to 'Rubavu Zone A').
+    *   Removed '$' and ' kWh' text from numeric columns.
+    *   Converted blank strings to `NULL`.
+*   **Loading:** Data was inserted into parent tables (`ZONE`, `CUSTOMER`, `BATTERY_BANK`) first, followed by child tables (`METER`, `TARIFF`, `METER_READING`).
+
+## 9. Validation Results
+*   **Row Counts:** 496 raw rows loaded. 496 rows successfully inserted into `METER_READING`.
+*   **Orphans:** 0 orphaned records (All FKs matched).
+*   **Constraint Tests:** `08_constraint_tests.sql` proved that bad data (duplicate PKs, invalid FKs, SOC > 100) is rejected with the correct Oracle errors (`ORA-00001`, `ORA-02291`, `ORA-02290`).
+*   **Cascade Tests:** `09_cascade_tests.sql` proved that deleting a zone cascades to the customer, and deleting a battery bank sets the meter's battery ID to NULL.
+
+## 10. Repository Structure
+```text
+├── database/
+│   ├── setup/       # Phase 3 scripts (PDB, user, tablespaces)
+│   ├── ddl/         # Phase 4 scripts (01_tables to 04_views)
+│   ├── dml/         # Phase 4 scripts (05_staging to 07_load)
+│   └── tests/       # Phase 4 scripts (08_constraints to 10_validation)
+├── docs/design/     # ERD, Data Dictionary, Dataset Card, Normalization
+├── queries/         # Test queries (joins, GROUP BY, subqueries)
+├── screenshots/     # Proof of execution
+└── data/            # Raw CSV dataset
