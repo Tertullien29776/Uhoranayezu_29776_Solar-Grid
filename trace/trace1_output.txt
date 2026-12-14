@@ -1,0 +1,18 @@
+-- Student Name : Uhoranayezu Tertullien
+-- Student ID   : 29776
+-- Group        : I
+-- Project Name : Off-Grid Solar Micro-Grid Energy Billing & Battery Health Monitor
+
+-- TURN TRACE ON
+ALTER SESSION SET TRACEFILE_IDENTIFIER = 'TRACE_1';
+ALTER SESSION SET SQL_TRACE = TRUE;
+
+-- Slow Query (Forces Full Table Scan using NO_INDEX hint)
+SELECT /*+ NO_INDEX */ c.customer_anon_id, mr.balance_after_usd 
+FROM customer c 
+JOIN meter m ON c.customer_id = m.customer_id 
+JOIN meter_reading mr ON m.meter_id = mr.meter_id 
+WHERE mr.balance_after_usd < 0;
+
+-- TURN TRACE OFF
+ALTER SESSION SET SQL_TRACE = FALSE;
