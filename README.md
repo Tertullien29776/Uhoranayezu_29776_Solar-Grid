@@ -472,3 +472,164 @@ docs/design/normalization.md — Step-by-step 1NF, 2NF, and 3NF decomposition an
 docs/design/data_dictionary.md — Logical attribute definitions, keys, relationships, and required/unique constraints.
 
 docs/design/erd.png — Crow's-Foot logical Entity-Relationship Diagram (ERD).
+Off-Grid Solar Micro-Grid Energy Billing & Battery Health Monitor
+
+Course: INSY 8311 — Database Development with PL/SQL
+
+Institution: Adventist University of Central Africa (AUCA) — Faculty of Information Technology
+
+Academic Year: 2026–2027 (Semester I)
+
+Instructor: Eric Maniraguha
+
+Student Name: Uhoranayezu Tertullien
+
+Student ID: 29776
+
+Group: I
+
+Current Milestone: Phase III — Oracle Pluggable Database (PDB) & Storage Creation
+
+1. Phase III Overview
+
+Phase III establishes the physical Oracle 21c XE container environment that will host the Off-Grid Solar Micro-Grid Energy Billing & Battery Health Monitor database schema. Specifically, this milestone covers:
+
+Pluggable Database (PDB) Creation: Provisioning a_29776_tertullien_solar_db from PDB$SEED, opening it in READ WRITE mode, and saving its state so it auto-starts on CDB restart.
+
+PDB Administrative User & Privileges: Configuring tertullien_admin with CONNECT, RESOURCE, and DBA roles inside the PDB.
+
+Dedicated Project Tablespaces: Creating separate data (solar_grid_data), index (solar_grid_idx), and temporary (solar_grid_temp) tablespaces with exact initial sizes, autoextend increments, and maximum size limits, plus unlimited quotas on data and index tablespaces.
+
+Archive Logging Scope & Configuration: Documenting why ARCHIVELOG mode operates at the Container Database (CDB$ROOT) level rather than per-PDB, checking current log mode, and providing local CDB enablement steps.
+
+Enterprise Manager Express & Verification: Configuring HTTPS port 5576 (derived from student ID 29776) and executing verification queries confirming PDB status, admin defaults, tablespace specs, and archive mode.
+
+2. Database & Storage Specifications
+
+Configuration Item
+
+Value / Specification
+
+Notes
+
+Oracle Version & OS
+
+Oracle Database 21c Express Edition (XE) on Windows
+
+Local instance (XE)
+
+PDB Name
+
+a_29776_tertullien_solar_db
+
+Follows Group_ID_FirstName_Project_DB ($\le 30$ chars)
+
+PDB Admin User
+
+tertullien_admin (password: tertullien)
+
+Granted DBA role inside PDB
+
+Data Tablespace
+
+solar_grid_data — 100M, AUTOEXTEND ON NEXT 10M MAXSIZE 1G
+
+Admin DEFAULT TABLESPACE (UNLIMITED quota)
+
+Index Tablespace
+
+solar_grid_idx — 50M, AUTOEXTEND ON NEXT 10M MAXSIZE 500M
+
+UNLIMITED quota granted to tertullien_admin
+
+Temporary Tablespace
+
+solar_grid_temp — 50M, AUTOEXTEND ON NEXT 10M MAXSIZE 500M
+
+Admin TEMPORARY TABLESPACE
+
+EM Express HTTPS Port
+
+5576 (https://localhost:5576/em)
+
+Uses 55xx where xx = 76 (last 2 digits of 29776)
+
+Archive Logging
+
+Managed at CDB$ROOT level
+
+Verified via V$DATABASE and ARCHIVE LOG LIST
+
+3. SQL Setup Scripts & Execution Order
+
+Run all scripts sequentially in SQL Developer (using Run Script / F5) or SQL*Plus while connected as SYS AS SYSDBA:
+
+Order
+
+Script Path
+
+Purpose
+
+1
+
+database/setup/01_create_pdb.sql
+
+Creates a_29776_tertullien_solar_db using Windows FILE_NAME_CONVERT, opens the PDB, saves its state, and sets EM Express HTTPS port 5576.
+
+2
+
+database/setup/02_create_user.sql
+
+Verifies/updates tertullien_admin inside the PDB and grants CONNECT, RESOURCE, and DBA roles.
+
+3
+
+database/setup/03_tablespaces.sql
+
+Creates solar_grid_data, solar_grid_idx, and solar_grid_temp with required sizes/autoextend rules, assigns default/temp tablespaces, and grants unlimited quotas.
+
+4
+
+database/setup/04_archive_log.sql
+
+Explains CDB vs. PDB archive logging scope, checks LOG_MODE, and provides local CDB ARCHIVELOG enablement steps.
+
+5
+
+database/setup/05_verify.sql
+
+Confirms PDB existence and READ WRITE mode, admin user default/temp tablespaces, datafile/tempfile sizes & autoextend settings, and CDB archive mode.
+
+4. Archive Logging Scope (CDB vs. PDB)
+
+Archive logging is a Container Database (CDB) setting rather than an individual PDB setting because redo log groups, log switches, and media recovery streams are shared across the entire CDB instance. Enabling or disabling ARCHIVELOG mode requires SYSDBA privileges and a full CDB shutdown and mount cycle (SHUTDOWN IMMEDIATE $\rightarrow$ STARTUP MOUNT $\rightarrow$ ALTER DATABASE ARCHIVELOG), meaning a single PDB cannot toggle archive logging independently.
+
+5. Phase III Deliverables & Repository Structure
+
+├── README.md                                  # Phase III documentation & setup guide
+├── database/
+│   └── setup/
+│       ├── 01_create_pdb.sql                  # PDB creation, open, save state & EM port 5576
+│       ├── 02_create_user.sql                 # PDB admin user & DBA privilege configuration
+│       ├── 03_tablespaces.sql                 # Data, index, and temporary tablespace creation
+│       ├── 04_archive_log.sql                 # CDB archive log explanation, check & local steps
+│       └── 05_verify.sql                      # Full environment & storage verification script
+└── screenshots/
+    ├── 01_pdb_created_and_open.png            # Proof of PDB creation & READ WRITE state
+    ├── 02_admin_user_connection.png           # tertullien_admin connected to PDB
+    ├── 03_em_express_or_dba_tablespaces.png   # EM Express (port 5576) / SQL Developer DBA view
+    └── 04_verification_query_output.png       # Output from 05_verify.sql showing all specs
+
+
+
+6. Verification Checklist
+
+[x] PDB a_29776_tertullien_solar_db created, opened (READ WRITE), and state saved.
+
+[x] Admin user tertullien_admin configured with DBA role inside the PDB.
+
+[x] Tablespaces solar_grid_data (100M $\rightarrow$ 1G), solar_grid_idx (50M $\rightarrow$ 500M), and solar_grid_temp (50M $\rightarrow$ 500M) created and assigned.
+
+[x] CDB vs. PDB archive logging explanation included and LOG_MODE verified.
+
+[x] Verification script (05_verify.sql) executed and screenshots saved under screenshots/.
