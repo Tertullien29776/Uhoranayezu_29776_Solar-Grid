@@ -310,3 +310,165 @@ docs/process/bpmn_diagram.png — Exported BPMN/UML business process model diagr
 7. Data Privacy & Ethical Compliance
 
 All customer records used in this project are strictly anonymised using synthetic identifiers (CUST-XXXX, MTR-XXX, BNK-XX). No personally identifiable information (PII) such as real names, national IDs, phone numbers, or GPS home addresses is collected or stored.
+Off-Grid Solar Micro-Grid Energy Billing & Battery Health Monitor
+
+Course: INSY 8311 — Database Development with PL/SQL
+
+Institution: Adventist University of Central Africa (AUCA) — Faculty of Information Technology
+
+Academic Year: 2026–2027 (Semester I)
+
+Instructor: Eric Maniraguha
+
+Student Name: Uhoranayezu Tertullien
+
+Student ID: 29776
+
+Group: I
+
+Current Milestone: Phase II — Data Sourcing, Normalization & Logical Database Design
+
+1. Phase II Overview
+
+Phase II transitions the operational workflows defined in Phase I into a structured, normalized relational database model. Specifically, this milestone covers:
+
+Raw Data Sourcing & Privacy Governance: Establishing a 500-record raw telemetry and prepaid billing dataset (data/raw/raw_microgrid_data_500.csv) with full customer anonymisation.
+
+Relational Normalization (1NF $\rightarrow$ 2NF $\rightarrow$ 3NF): Decomposing flat telemetry and billing records to eliminate repeating groups, partial dependencies, and transitive dependencies.
+
+Logical Entity-Relationship Modeling (ERD) & Data Dictionary: Defining the 8 core logical entities, primary/foreign keys, relationships, and business constraints without premature physical implementation details.
+
+2. Data Sourcing & Raw Dataset Summary
+
+Raw Dataset File: data/raw/raw_microgrid_data_500.csv (kept strictly unmodified as the raw source of truth).
+
+Record Volume: 500 interval records across 65 anonymised customers/smart meters and 10 battery banks.
+
+Privacy & Compliance: All customer records use anonymised identifiers (CUST-1001 through CUST-1065) with zero personally identifiable information (PII).
+
+Raw Data Anomalies Documented for Phase IV ETL Cleaning
+
+Missing Values: Omitted timestamp and energy_kwh readings on select telemetry rows.
+
+Mixed Unit Formatting: Numeric strings mixed with unit suffixes in energy_kwh (e.g., 1.25 vs. 1.25 kWh).
+
+Currency Symbol Inconsistencies: Currency prefixes embedded in numeric fields ($0.25 vs. 0.25 in tariff_usd_per_kwh; $10.00 vs. 10.00 in topup_amount_usd).
+
+Case & Whitespace Variations: Inconsistent text casing in microgrid_zone (Rubavu Zone A vs. rubavu zone a) and meter_status (ACTIVE, active, DISCONNECTED, Disconnected).
+
+3. Normalization Summary (1NF $\rightarrow$ 3NF)
+
+First Normal Form (1NF):
+
+Enforced atomic values per attribute (separating unit labels like kWh and currency symbols $ from numeric measurements) and assigned a unique primary key (record_id) to eliminate repeating groups.
+
+Second Normal Form (2NF):
+
+Separated static entity attributes from time-series event logs so non-key attributes depend on the whole primary key rather than part of a composite key (isolating customer profiles, battery bank metadata, and meter assignments from interval logs).
+
+Third Normal Form (3NF):
+
+Removed transitive dependencies (such as deriving microgrid_zone from customer_id/bank_id, tariff rates from account_id, and operational warnings into a dedicated alerts entity), resulting in 8 normalized logical tables.
+
+4. Logical Database Architecture (8 Core Entities)
+
+Entity Name
+
+Purpose
+
+Primary Key
+
+Key Foreign Keys
+
+CUSTOMERS
+
+Stores anonymised customer profiles, service zones, and account status
+
+customer_id
+
+—
+
+BATTERY_BANKS
+
+Stores battery bank hardware metadata, capacity, and operational status
+
+bank_id
+
+—
+
+METERS
+
+Tracks smart meter installations assigned to customers and battery banks
+
+meter_id
+
+customer_id, bank_id
+
+PREPAID_ACCOUNTS
+
+Manages current prepaid credit balances and active tariff rates
+
+account_id
+
+customer_id, meter_id
+
+ENERGY_TRANSACTIONS
+
+Records prepaid credit top-ups, energy deductions, and balance snapshots
+
+transaction_id
+
+account_id, meter_id
+
+CONSUMPTION_LOGS
+
+Captures periodic smart meter energy usage readings (kWh)
+
+consumption_id
+
+meter_id
+
+BATTERY_HEALTH_LOGS
+
+Stores periodic battery voltage, current, temperature, SoC, DoD, SoH, and cycles
+
+health_log_id
+
+bank_id
+
+MAINTENANCE_ALERTS
+
+Logs low-credit, disconnected meter, thermal, and battery degradation alerts
+
+alert_id
+
+bank_id, meter_id
+
+5. Logical Entity-Relationship Overview
+
+erDiagram
+    CUSTOMERS ||--o{ METERS : "assigned"
+    CUSTOMERS ||--o{ PREPAID_ACCOUNTS : "holds"
+    BATTERY_BANKS ||--o{ METERS : "supplies"
+    BATTERY_BANKS ||--o{ BATTERY_HEALTH_LOGS : "records"
+    BATTERY_BANKS ||--o{ MAINTENANCE_ALERTS : "triggers"
+    METERS ||--|| PREPAID_ACCOUNTS : "linked_to"
+    METERS ||--o{ CONSUMPTION_LOGS : "logs"
+    METERS ||--o{ ENERGY_TRANSACTIONS : "associated_with"
+    METERS ||--o{ MAINTENANCE_ALERTS : "triggers"
+    PREPAID_ACCOUNTS ||--o{ ENERGY_TRANSACTIONS : "accumulates"
+
+
+6. Phase II Deliverables & Repository Structure
+
+README.md — Phase II overview, raw data summary, normalization progression, logical schema summary, and ERD overview.
+
+data/raw/raw_microgrid_data_500.csv — Unmodified 500-row raw telemetry and billing dataset.
+
+data/dataset_card.md — Dataset provenance, schema documentation, privacy compliance, and raw anomaly audit.
+
+docs/design/normalization.md — Step-by-step 1NF, 2NF, and 3NF decomposition and column-to-table mapping.
+
+docs/design/data_dictionary.md — Logical attribute definitions, keys, relationships, and required/unique constraints.
+
+docs/design/erd.png — Crow's-Foot logical Entity-Relationship Diagram (ERD).
