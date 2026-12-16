@@ -4,14 +4,12 @@ import pandas as pd
 
 st.set_page_config(page_title="Solar Micro-Grid System", page_icon="☀️", layout="wide")
 
-# --- CUSTOM CSS (DEEP TEAL PALETTE) ---
+# --- CUSTOM CSS (DEEP TEAL) ---
 st.markdown("""
 <style>
-    /* Main background - deep teal gradient */
     .stApp {
         background: linear-gradient(135deg, #042f2e 0%, #115e59 50%, #0f766e 100%);
     }
-    /* Titles */
     h1 {
         color: #ccfbf1;
         font-family: 'Segoe UI', sans-serif;
@@ -25,11 +23,7 @@ st.markdown("""
         padding-bottom: 0.4rem;
         font-weight: 700;
     }
-    /* Paragraphs / text */
-    p, .stMarkdown, .stCaption {
-        color: #ccfbf1 !important;
-    }
-    /* Metrics */
+    p, .stMarkdown, .stCaption { color: #ccfbf1 !important; }
     [data-testid="stMetricValue"] {
         color: #5eead4;
         font-size: 2.8rem;
@@ -43,7 +37,6 @@ st.markdown("""
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
-    /* Buttons */
     .stButton > button {
         background: linear-gradient(90deg, #0f766e, #14b8a6);
         color: #042f2e;
@@ -61,7 +54,6 @@ st.markdown("""
         box-shadow: 0 6px 16px rgba(94, 234, 212, 0.5);
         color: #042f2e;
     }
-    /* Tables */
     [data-testid="stDataFrame"] {
         border-radius: 12px;
         border: 2px solid #14b8a6;
@@ -69,38 +61,19 @@ st.markdown("""
         overflow: hidden;
         background: #134e4a;
     }
-    [data-testid="stDataFrame"] * {
-        color: #ccfbf1 !important;
-    }
-    /* Sidebar - darkest teal */
+    [data-testid="stDataFrame"] * { color: #ccfbf1 !important; }
     [data-testid="stSidebar"] {
         background: linear-gradient(180deg, #042f2e 0%, #115e59 100%);
         border-right: 2px solid #14b8a6;
     }
-    [data-testid="stSidebar"] * {
-        color: #ccfbf1 !important;
-    }
-    [data-testid="stSidebar"] .stAlert {
-        background: #0f766e !important;
-        color: #ccfbf1 !important;
-        border-left: 4px solid #5eead4 !important;
-        border-radius: 8px;
-    }
+    [data-testid="stSidebar"] * { color: #ccfbf1 !important; }
     [data-testid="stSidebar"] .stButton > button {
         background: linear-gradient(90deg, #14b8a6, #5eead4);
         color: #042f2e !important;
         width: 100%;
         font-weight: 800;
     }
-    /* Alerts */
-    .stAlert {
-        border-radius: 10px;
-        border-left: 4px solid #5eead4;
-    }
-    /* Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-    }
+    .stTabs [data-baseweb="tab-list"] { gap: 8px; }
     .stTabs [data-baseweb="tab"] {
         background: #134e4a;
         border-radius: 8px;
@@ -114,19 +87,33 @@ st.markdown("""
         color: #042f2e !important;
         border: 1px solid #5eead4 !important;
     }
-    /* Inputs */
     input, textarea {
         border-radius: 8px !important;
         border: 1px solid #5eead4 !important;
         background: #134e4a !important;
         color: #ccfbf1 !important;
     }
-    /* Selectbox */
-    [data-testid="stSelectbox"] * {
-        color: #ccfbf1 !important;
-    }
+    [data-testid="stSelectbox"] * { color: #ccfbf1 !important; }
 </style>
 """, unsafe_allow_html=True)
+
+# --- ALERT FUNCTION (custom, visible colors) ---
+def alert(msg, kind="success"):
+    colors = {
+        "success": ("#0f766e", "#5eead4", "✅"),
+        "error":   ("#991b1b", "#f87171", "❌"),
+        "warning": ("#fbbf24", "#f59e0b", "⚠️"),
+        "info":    ("#134e4a", "#14b8a6", "ℹ️")
+    }
+    bg, border, icon = colors.get(kind, ("#0f766e", "#5eead4", "ℹ️"))
+    text_color = "#000000" if kind == "warning" else "#ffffff"
+    st.markdown(f"""
+    <div style="background:{bg}; color:{text_color}; padding:12px; border-radius:8px;
+                border-left:6px solid {border}; font-weight:600; margin:8px 0;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.3);">
+    {icon} {msg}
+    </div>
+    """, unsafe_allow_html=True)
 
 # --- Database connection ---
 def get_db_connection():
@@ -172,12 +159,12 @@ if not st.session_state.logged_in:
                     st.session_state.logged_in = True
                     st.session_state.role = row[0]
                     st.session_state.username = username
-                    st.success(f"Welcome {username} ({row[0]})!")
+                    alert(f"Welcome {username} ({row[0]})!", "success")
                     st.rerun()
                 else:
-                    st.error("Invalid username or password")
+                    alert("Invalid username or password", "error")
             except Exception as e:
-                st.error(f"DB Error: {e}")
+                alert(f"DB Error: {e}", "error")
             finally:
                 if 'conn' in locals(): conn.close()
 
@@ -195,9 +182,9 @@ if not st.session_state.logged_in:
                     {"u": new_user, "p": new_pass, "r": new_role}
                 )
                 conn.commit()
-                st.success("Account created! You can now login.")
+                alert("Account created! You can now login.", "success")
             except Exception as e:
-                st.error(f"Error: {e}")
+                alert(f"Error: {e}", "error")
             finally:
                 if 'conn' in locals(): conn.close()
     st.stop()
@@ -261,9 +248,42 @@ if st.session_state.role == "ADMIN":
                 "SELECT * FROM audit_log_phase6 WHERE result='DENIED' ORDER BY action_date DESC", conn),
                 use_container_width=True)
         if c4.button("💰 View Top-up Requests"):
-            st.dataframe(pd.read_sql(
-                "SELECT * FROM topup_requests ORDER BY request_time DESC FETCH FIRST 20 ROWS ONLY", conn),
-                use_container_width=True)
+            df_requests = pd.read_sql(
+                "SELECT request_id, username, meter_code, amount_usd, request_time, status FROM topup_requests ORDER BY request_time DESC FETCH FIRST 20 ROWS ONLY", conn)
+            st.dataframe(df_requests, use_container_width=True)
+
+            if not df_requests.empty:
+                pending = df_requests[df_requests["STATUS"] == "PENDING"]
+                if not pending.empty:
+                    st.markdown("### ✅ Approve / Reject Top-up Requests")
+                    for _, row in pending.iterrows():
+                        col_a, col_b, col_c = st.columns([3, 1, 1])
+                        col_a.write(f"**Request #{row['REQUEST_ID']}** — {row['USERNAME']} | {row['METER_CODE']} | ${row['AMOUNT_USD']}")
+                        if col_b.button(f"✅ Approve #{row['REQUEST_ID']}", key=f"approve_{row['REQUEST_ID']}"):
+                            cur = conn.cursor()
+                            cur.execute("""
+                                UPDATE meter_reading
+                                SET balance_after_usd = balance_after_usd + :amt,
+                                    topup_amount_usd = :amt
+                                WHERE reading_id = (
+                                    SELECT MAX(mr.reading_id)
+                                    FROM meter_reading mr
+                                    JOIN meter m ON mr.meter_id = m.meter_id
+                                    WHERE m.meter_code = :mc
+                                )
+                            """, {"amt": row['AMOUNT_USD'], "mc": row['METER_CODE']})
+                            cur.execute("UPDATE topup_requests SET status='APPROVED' WHERE request_id=:rid", {"rid": row['REQUEST_ID']})
+                            conn.commit()
+                            alert(f"Request #{row['REQUEST_ID']} approved! Balance updated.", "success")
+                            st.rerun()
+                        if col_c.button(f"❌ Reject #{row['REQUEST_ID']}", key=f"reject_{row['REQUEST_ID']}"):
+                            cur = conn.cursor()
+                            cur.execute("UPDATE topup_requests SET status='REJECTED' WHERE request_id=:rid", {"rid": row['REQUEST_ID']})
+                            conn.commit()
+                            alert(f"Request #{row['REQUEST_ID']} rejected.", "warning")
+                            st.rerun()
+                else:
+                    alert("No pending requests.", "info")
     finally:
         conn.close()
 
@@ -298,29 +318,21 @@ else:
         if not df_data.empty:
             st.dataframe(df_data, use_container_width=True)
         else:
-            st.warning("No readings found for this meter.")
+            alert("No readings found for this meter.", "warning")
 
         st.markdown("### 💰 Request Top-up (Gusaba umurasire)")
         amount = st.number_input("Top-up Amount (USD)", min_value=1.0, step=1.0)
         if st.button("Submit Top-up Request"):
             cur = conn.cursor()
             cur.execute("""
-                UPDATE meter_reading
-                SET balance_after_usd = balance_after_usd + :amt,
-                    topup_amount_usd = :amt
-                WHERE reading_id = (
-                    SELECT MAX(reading_id) FROM meter_reading WHERE meter_id = :mid
-                )
-            """, {"amt": amount, "mid": int(meter_id)})
-            cur.execute("""
                 INSERT INTO topup_requests (username, meter_code, amount_usd, status)
                 VALUES (:u, :mc, :amt, 'PENDING')
             """, {"u": st.session_state.username, "mc": selected_code, "amt": amount})
             cur.execute("""
                 INSERT INTO user_login_audit (username, session_id, login_time, action_type, ip_address, hostname)
-                VALUES (:u, 0, SYSTIMESTAMP, 'TOPUP', '127.0.0.1', 'Streamlit')
+                VALUES (:u, 0, SYSTIMESTAMP, 'TOPUP_REQUEST', '127.0.0.1', 'Streamlit')
             """, {"u": st.session_state.username})
             conn.commit()
-            st.success(f"Top-up of ${amount} requested for Meter {selected_code}!")
+            alert(f"Top-up of ${amount} requested for Meter {selected_code}. Waiting for Admin approval.", "success")
     finally:
         conn.close()
