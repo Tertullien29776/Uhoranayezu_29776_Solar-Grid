@@ -4,79 +4,131 @@ import pandas as pd
 
 st.set_page_config(page_title="Solar Micro-Grid System", page_icon="☀️", layout="wide")
 
-# ==========================================
-# CUSTOM CSS
-# ==========================================
+# --- CUSTOM CSS (DEEP TEAL PALETTE) ---
 st.markdown("""
 <style>
-    /* Main background */
+    /* Main background - deep teal gradient */
     .stApp {
-        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-        color: white;
-    }
-    /* Sidebar */
-    section[data-testid="stSidebar"] {
-        background: #112240;
-        color: white;
-    }
-    /* Buttons */
-    .stButton>button {
-        background-color: #00b894;
-        color: white;
-        border-radius: 8px;
-        font-weight: bold;
-        padding: 0.4em 1.2em;
-        border: none;
-        transition: 0.2s;
-    }
-    .stButton>button:hover {
-        background-color: #019875;
-        color: white;
-    }
-    /* Text inputs (Username, Password, etc) */
-    .stTextInput>div>div>input, .stNumberInput>div>div>input, .stSelectbox>div>div {
-        background-color: #0b3d3a !important;
-        color: #e0f7fa !important;
-        border-radius: 8px;
-        border: 1.5px solid #00b894 !important;
-        padding: 0.35em !important;
-        font-size: 14px !important;
-    }
-    /* Input labels */
-    label {
-        color: #a7ffeb !important;
-        font-weight: bold !important;
-        font-size: 14px !important;
-    }
-    /* Metrics */
-    div[data-testid="stMetric"] {
-        background: rgba(255,255,255,0.1);
-        border-radius: 12px;
-        padding: 1em;
-        border: 1px solid #00b894;
-    }
-    /* Dataframes */
-    div[data-testid="stDataFrame"] {
-        background: rgba(255,255,255,0.05);
-        border-radius: 10px;
-        padding: 0.5em;
+        background: linear-gradient(135deg, #042f2e 0%, #115e59 50%, #0f766e 100%);
     }
     /* Titles */
-    h1, h2, h3, h4 {
-        color: #a7ffeb;
+    h1 {
+        color: #ccfbf1;
+        font-family: 'Segoe UI', sans-serif;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    h3 {
+        color: #5eead4;
+        border-bottom: 3px solid #14b8a6;
+        padding-bottom: 0.4rem;
+        font-weight: 700;
+    }
+    /* Paragraphs / text */
+    p, .stMarkdown, .stCaption {
+        color: #ccfbf1 !important;
+    }
+    /* Metrics */
+    [data-testid="stMetricValue"] {
+        color: #5eead4;
+        font-size: 2.8rem;
+        font-weight: 900;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    [data-testid="stMetricLabel"] {
+        color: #99f6e4;
+        font-size: 1.05rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    /* Buttons */
+    .stButton > button {
+        background: linear-gradient(90deg, #0f766e, #14b8a6);
+        color: #042f2e;
+        border-radius: 10px;
+        border: 2px solid #5eead4;
+        padding: 0.6rem 1.2rem;
+        font-weight: 800;
+        font-size: 0.95rem;
+        transition: 0.3s;
+        box-shadow: 0 3px 10px rgba(20, 184, 166, 0.35);
+    }
+    .stButton > button:hover {
+        background: linear-gradient(90deg, #14b8a6, #5eead4);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(94, 234, 212, 0.5);
+        color: #042f2e;
+    }
+    /* Tables */
+    [data-testid="stDataFrame"] {
+        border-radius: 12px;
+        border: 2px solid #14b8a6;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+        overflow: hidden;
+        background: #134e4a;
+    }
+    [data-testid="stDataFrame"] * {
+        color: #ccfbf1 !important;
+    }
+    /* Sidebar - darkest teal */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #042f2e 0%, #115e59 100%);
+        border-right: 2px solid #14b8a6;
+    }
+    [data-testid="stSidebar"] * {
+        color: #ccfbf1 !important;
+    }
+    [data-testid="stSidebar"] .stAlert {
+        background: #0f766e !important;
+        color: #ccfbf1 !important;
+        border-left: 4px solid #5eead4 !important;
+        border-radius: 8px;
+    }
+    [data-testid="stSidebar"] .stButton > button {
+        background: linear-gradient(90deg, #14b8a6, #5eead4);
+        color: #042f2e !important;
+        width: 100%;
+        font-weight: 800;
+    }
+    /* Alerts */
+    .stAlert {
+        border-radius: 10px;
+        border-left: 4px solid #5eead4;
     }
     /* Tabs */
-    .stTabs [data-baseweb="tab"] {
-        color: #a7ffeb;
-        font-weight: bold;
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
     }
-    /* Center login box */
-    .block-container {
-        padding-top: 2rem;
+    .stTabs [data-baseweb="tab"] {
+        background: #134e4a;
+        border-radius: 8px;
+        padding: 0.4rem 1rem;
+        font-weight: 700;
+        color: #99f6e4;
+        border: 1px solid #14b8a6;
+    }
+    .stTabs [aria-selected="true"] {
+        background: #14b8a6 !important;
+        color: #042f2e !important;
+        border: 1px solid #5eead4 !important;
+    }
+    /* Inputs */
+    input, textarea {
+        border-radius: 8px !important;
+        border: 1px solid #5eead4 !important;
+        background: #134e4a !important;
+        color: #ccfbf1 !important;
+    }
+    /* Selectbox */
+    [data-testid="stSelectbox"] * {
+        color: #ccfbf1 !important;
     }
 </style>
 """, unsafe_allow_html=True)
 
+# --- Database connection ---
 def get_db_connection():
     return oracledb.connect(
         user="tertullien_admin",
@@ -84,6 +136,7 @@ def get_db_connection():
         dsn="localhost:1521/group_i_29776_tertullien_solar_db"
     )
 
+# --- Session state ---
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 if "role" not in st.session_state:
@@ -91,7 +144,7 @@ if "role" not in st.session_state:
 if "username" not in st.session_state:
     st.session_state.username = None
 
-# --- Login / Signup ---
+# --- Login / Signup Page ---
 if not st.session_state.logged_in:
     st.title("🔐 Login / Signup - Solar Micro-Grid")
     tab1, tab2 = st.tabs(["Login", "Signup"])
@@ -115,6 +168,7 @@ if not st.session_state.logged_in:
                         VALUES (:u, 0, SYSTIMESTAMP, 'LOGIN', '127.0.0.1', 'Streamlit')
                     """, {"u": username})
                     conn.commit()
+
                     st.session_state.logged_in = True
                     st.session_state.role = row[0]
                     st.session_state.username = username
@@ -148,6 +202,7 @@ if not st.session_state.logged_in:
                 if 'conn' in locals(): conn.close()
     st.stop()
 
+# --- Sidebar after login ---
 st.sidebar.success(f"Logged in as {st.session_state.username} ({st.session_state.role})")
 if st.sidebar.button("Logout"):
     try:
@@ -191,7 +246,7 @@ if st.session_state.role == "ADMIN":
         st.dataframe(df_alerts, use_container_width=True)
 
         st.markdown("## 🛡️ Login Auditing & Security Controls")
-        c1, c2, c3 = st.columns(3)
+        c1, c2, c3, c4 = st.columns(4)
         if c1.button("👤 View Login/Logout Audit"):
             st.dataframe(pd.read_sql(
                 "SELECT * FROM user_login_audit ORDER BY login_time DESC FETCH FIRST 20 ROWS ONLY", conn),
@@ -205,10 +260,14 @@ if st.session_state.role == "ADMIN":
             st.dataframe(pd.read_sql(
                 "SELECT * FROM audit_log_phase6 WHERE result='DENIED' ORDER BY action_date DESC", conn),
                 use_container_width=True)
+        if c4.button("💰 View Top-up Requests"):
+            st.dataframe(pd.read_sql(
+                "SELECT * FROM topup_requests ORDER BY request_time DESC FETCH FIRST 20 ROWS ONLY", conn),
+                use_container_width=True)
     finally:
         conn.close()
 
-# --- User Dashboard ---
+# --- Normal User Dashboard ---
 else:
     st.title("👤 User Dashboard - Solar Micro-Grid")
     st.write(f"Welcome, {st.session_state.username}. Here are the available meters.")
@@ -223,6 +282,7 @@ else:
 
         meter_list = df_meters["METER_CODE"].tolist()
         selected_code = st.selectbox("Select a Meter (Meter Code)", meter_list)
+
         meter_id = df_meters.loc[df_meters["METER_CODE"] == selected_code, "METER_ID"].values[0]
 
         df_data = pd.read_sql("""
@@ -240,25 +300,27 @@ else:
         else:
             st.warning("No readings found for this meter.")
 
-        st.markdown("### 💰 Request Top-up")
+        st.markdown("### 💰 Request Top-up (Gusaba umurasire)")
         amount = st.number_input("Top-up Amount (USD)", min_value=1.0, step=1.0)
         if st.button("Submit Top-up Request"):
-            try:
-                cur = conn.cursor()
-                cur.execute("""
-                    UPDATE meter_reading
-                    SET balance_after_usd = balance_after_usd + :amt,
-                        topup_amount_usd = :amt
-                    WHERE reading_id = (
-                        SELECT MAX(reading_id) FROM meter_reading WHERE meter_id = :mid
-                    )
-                """, {"amt": amount, "mid": int(meter_id)})
-                conn.commit()
-                st.success(f"✅ Top-up of ${amount} added to Meter {selected_code}!")
-            except Exception as e:
-                if "ORA-20002" in str(e):
-                    st.warning("🚫 You cannot submit a Top-up today. The system is locked on weekends and public holidays. Please try again on a working day (Monday–Friday).")
-                else:
-                    st.error(f"❌ An error occurred: {e}")
+            cur = conn.cursor()
+            cur.execute("""
+                UPDATE meter_reading
+                SET balance_after_usd = balance_after_usd + :amt,
+                    topup_amount_usd = :amt
+                WHERE reading_id = (
+                    SELECT MAX(reading_id) FROM meter_reading WHERE meter_id = :mid
+                )
+            """, {"amt": amount, "mid": int(meter_id)})
+            cur.execute("""
+                INSERT INTO topup_requests (username, meter_code, amount_usd, status)
+                VALUES (:u, :mc, :amt, 'PENDING')
+            """, {"u": st.session_state.username, "mc": selected_code, "amt": amount})
+            cur.execute("""
+                INSERT INTO user_login_audit (username, session_id, login_time, action_type, ip_address, hostname)
+                VALUES (:u, 0, SYSTIMESTAMP, 'TOPUP', '127.0.0.1', 'Streamlit')
+            """, {"u": st.session_state.username})
+            conn.commit()
+            st.success(f"Top-up of ${amount} requested for Meter {selected_code}!")
     finally:
         conn.close()
